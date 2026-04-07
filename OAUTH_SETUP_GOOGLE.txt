@@ -1,0 +1,133 @@
+# 🔵 Google OAuth Setup - Step by Step
+
+## Part 1: Create Google Cloud Project
+
+### Step 1: Go to Google Cloud Console
+1. Open your browser and go to: https://console.cloud.google.com/
+2. Sign in with your Google account (or create one)
+
+### Step 2: Create a New Project
+1. Click the project dropdown (top-left, shows project name)
+2. Click "NEW PROJECT"
+3. Enter project name: `Buddy AI Assistant`
+4. Click "CREATE"
+5. Wait for project to be created (may take 1-2 minutes)
+
+### Step 3: Enable Gmail API
+1. Go to: https://console.cloud.google.com/apis/library
+2. Search for "Gmail API"
+3. Click on result
+4. Click the blue "ENABLE" button
+
+### Step 4: Enable Google Calendar API
+1. Go back to: https://console.cloud.google.com/apis/library
+2. Search for "Google Calendar API"
+3. Click on result
+4. Click the blue "ENABLE" button
+
+---
+
+## Part 2: Create OAuth 2.0 Credentials
+
+### Step 5: Create OAuth Credentials
+1. Go to: https://console.cloud.google.com/apis/credentials
+2. Click "Create Credentials" (blue button)
+3. Select "OAuth 2.0 Client IDs"
+
+### Step 6: Configure OAuth Consent Screen (First Time Only)
+If you see a warning "You must configure the OAuth consent screen" first:
+1. Click "CONFIGURE CONSENT SCREEN"
+2. Select "External" (for personal use)
+3. Click "CREATE"
+4. Fill in the form:
+   - **App name:** Buddy AI Assistant
+   - **User support email:** (your email)
+   - **Developer contact:** (your email)
+5. Click "SAVE AND CONTINUE"
+6. Skip "Scopes" (click same button to continue)
+7. Skip "Test users" (click same button to continue)
+8. Review and click "BACK TO DASHBOARD"
+
+### Step 7: Create Client IDs (Retry)
+1. Go back to: https://console.cloud.google.com/apis/credentials
+2. Click "Create Credentials"
+3. Select "OAuth 2.0 Client IDs"
+4. Choose "Desktop application"
+5. Name it: `Buddy Electron App`
+6. Click "CREATE"
+
+---
+
+## Part 3: Download Credentials
+
+### Step 8: Download JSON File
+1. You should see "Client created" with a download button
+2. Click the download icon (📥) next to your new credential
+3. A file called `client_secret_*.json` will download
+4. **IMPORTANT:** Don't close or lose this file - you need to save it
+
+### Step 9: Rename and Save
+1. Navigate to: `C:\Users\manish\Desktop\Agent\ai-agent\credentials\`
+2. Paste the downloaded `client_secret_*.json` file here
+3. **Rename it to:** `google-oauth.json`
+   - Right-click → Rename → Type `google-oauth.json`
+
+### Step 10: Verify File
+Your folder should now look like:
+```
+credentials/
+└── google-oauth.json   ✅ (4-7 KB file)
+```
+
+---
+
+## Expected File Content
+
+Your `google-oauth.json` should contain:
+```json
+{
+  "installed": {
+    "client_id": "xxxxx-xxxxx.apps.googleusercontent.com",
+    "client_secret": "GOCSPX-xxxxx",
+    "redirect_uris": ["urn:ietf:wg:oauth:2.0:oob"],
+    "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+    "token_uri": "https://oauth2.googleapis.com/token",
+    "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs"
+  }
+}
+```
+
+**✅ If it looks similar, you're good!**
+
+---
+
+## Troubleshooting
+
+### Problem: Can't find "Create Credentials"
+→ Make sure you're on https://console.cloud.google.com/apis/credentials
+
+### Problem: "OAuth consent screen" pop-up appears
+→ This is normal first time! Follow the steps above under "Part 2, Step 6"
+
+### Problem: Downloaded file is named `client_secret_*.json` but I need `google-oauth.json`
+→ Just right-click and rename it to `google-oauth.json`
+
+### Problem: Gmail API or Calendar API won't enable
+→ Make sure "Buddy AI Assistant" project is selected (top-left dropdown)
+
+---
+
+## Next Steps
+
+Once you've:
+1. ✅ Downloaded `client_secret_*.json`
+2. ✅ Saved it to `credentials/` folder  
+3. ✅ Renamed it to `google-oauth.json`
+
+**Then message:** "OAuth setup done" and we'll restart Buddy to test!
+
+---
+
+**Estimated time: 5-10 minutes**
+
+Need help? This guide is also in your Buddy folder as `MULTI_AGENT_SETUP.md`

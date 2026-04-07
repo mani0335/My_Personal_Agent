@@ -1,0 +1,60 @@
+# ⚡ QUICK START - Phone Agent Setup (5 min)
+
+## Step 1: Create Twilio Account (2 min)
+1. Go to: https://www.twilio.com/try-twilio
+2. Sign up with email
+3. Verify phone (Twilio will call you)
+4. Confirm email
+5. Done! You have $15 free credit
+
+## Step 2: Get Credentials (2 min)
+1. Go to: https://console.twilio.com/
+2. Copy **ACCOUNT SID** (starts with AC...)
+3. Copy **AUTH TOKEN** (long random string)
+4. Go to Phone Numbers → Active Numbers
+5. Buy a number or use existing (looks like +1234567890)
+6. Note all three values
+
+## Step 3: Save Credentials (1 min)
+Create file: `C:\Users\manish\Desktop\Agent\ai-agent\credentials\twilio-config.json`
+
+Paste this:
+```json
+{
+  "accountSid": "YOUR_ACCOUNT_SID_HERE",
+  "authToken": "YOUR_AUTH_TOKEN_HERE",
+  "phoneNumber": "+1234567890"
+}
+```
+
+Replace the three values with yours from Step 2.
+
+## Step 4: Install & Restart
+```bash
+cd C:\Users\manish\Desktop\Agent\ai-agent
+npm install
+npm start
+```
+
+## Step 5: Test (30 sec)
+Say to Buddy:
+```
+"Add contact Mom +15551234567"
+"Call Mom"
+```
+
+## 🎉 Done!
+
+Now try:
+- "Text [contact] [message]"
+- "WhatsApp to [contact] [message]"
+- "List my contacts"
+- "Show call history"
+
+---
+
+**See Full Guides:**
+- `TWILIO_SETUP.md` - Detailed setup with screenshots
+- `PHONE_FEATURES.md` - All features & examples
+
+**Questions?** Check the troubleshooting section in `TWILIO_SETUP.md`

@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARIA v2.0 - Enterprise AI Agent</title>
+  <style>
+    :root {
+      --primary: #00f5ff;
+      --secondary: #ff006e;
+      --dark: #0a0e27;
+      --light: #f0f0f0;
+      --success: #00ff88;
+      --warning: #ffaa00;
+      --error: #ff3333;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, var(--dark) 0%, #1a1f3a 100%);
+      color: var(--light);
+      overflow: hidden;
+    }
+
+    #agent-window {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: 450px;
+      height: 600px;
+      border: 2px solid var(--primary);
+      border-radius: 20px;
+      background: rgba(10, 14, 39, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 40px rgba(0, 245, 255, 0.3);
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      font-size: 14px;
+    }
+
+    .window-header {
+      padding: 15px;
+      border-bottom: 1px solid var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: move;
+      user-select: none;
+    }
+
+    .window-title {
+      font-weight: bold;
+      font-size: 16px;
+      color: var(--primary);
+      letter-spacing: 2px;
+    }
+
+    .window-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      cursor: pointer;
+      padding: 5px 12px;
+      border-radius: 5px;
+      font-size: 12px;
+      transition: all 0.3s;
+    }
+
+    button:hover {
+      background: var(--primary);
+      color: var(--dark);
+      box-shadow: 0 0 15px var(--primary);
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--primary);
+      overflow-x: auto;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      border-right: 1px solid var(--primary);
+      transition: all 0.3s;
+      font-size: 12px;
+    }
+
+    .tab.active {
+      background: rgba(0, 245, 255, 0.2);
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+    }
+
+    .chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px 0;
+    }
+
+    .message {
+      padding: 10px 12px;
+      border-radius: 8px;
+      word-wrap: break-word;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: rgba(0, 245, 255, 0.2);
+      border-left: 3px solid var(--primary);
+      max-width: 85%;
+    }
+
+    .message.assistant {
+      align-self: flex-start;
+      background: rgba(255, 0, 110, 0.1);
+      border-left: 3px solid var(--secondary);
+      max-width: 85%;
+    }
+
+    .message.system {
+      align-self: center;
+      background: rgba(0, 255, 136, 0.1);
+      border: 1px solid var(--success);
+      max-width: 90%;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .panels {
+      display: none;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .input-area {
+      border-top: 1px solid var(--primary);
+      padding: 10px;
+      display: flex;
+      gap: 8px;
+    }
+
+    #text-input {
+      flex: 1;
+      background: rgba(0, 245, 255, 0.1);
+      border: 1px solid var(--primary);
+      color: var(--light);
+      padding: 8px 12px;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+
+    #text-input:focus {
+      outline: none;
+      box-shadow: 0 0 10px var(--primary);
+    }
+
+    #btn-send, #btn-mic {
+      padding: 8px 15px;
+      font-size: 12px;
+    }
+
+    .status-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+      margin-right: 5px;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .feature-card {
+      background: rgba(0, 245, 255, 0.1);
+      border: 1px solid var(--primary);
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .feature-card:hover {
+      background: rgba(0, 245, 255, 0.2);
+      box-shadow: 0 0 15px rgba(0, 245, 255, 0.3);
+    }
+
+    .avatar-section {
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    #avatar-canvas {
+      max-width: 200px;
+      margin: 0 auto;
+    }
+
+    .agent-status {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .status-item {
+      background: rgba(0, 245, 255, 0.1);
+      padding: 8px;
+      border-radius: 5px;
+      border-left: 2px solid var(--primary);
+    }
+
+    .status-value {
+      color: var(--primary);
+      font-weight: bold;
+      font-size: 11px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 245, 255, 0.05);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 245, 255, 0.3);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 245, 255, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <!-- ARIA v2.0 MAIN WINDOW -->
+  <div id="agent-window">
+    <!-- Header -->
+    <div class="window-header">
+      <div>
+        <span class="status-indicator"></span>
+        <span class="window-title">ARIA v2.0</span>
+      </div>
+      <div class="window-controls">
+        <button id="btn-minimize">−</button>
+        <button id="btn-close">✕</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" data-tab="chat">💬 Chat</div>
+      <div class="tab" data-tab="agents">🤖 Agents</div>
+      <div class="tab" data-tab="memory">💾 Memory</div>
+      <div class="tab" data-tab="tools">🔧 Tools</div>
+      <div class="tab" data-tab="settings">⚙️ Settings</div>
+    </div>
+
+    <!-- Content/Panels -->
+    <div class="content">
+      <!-- Chat Tab -->
+      <div id="chat-panel" class="panel active">
+        <div id="chat-log" class="chat-log">
+          <div class="message system">
+            Welcome to ARIA v2.0! 🚀
+            <br />
+            <small>Multi-step planning • Tool orchestration • Persistent memory</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agents Tab -->
+      <div id="agents-panel" class="panel">
+        <h3 style="color: var(--primary); margin-bottom: 10px">Active Agents</h3>
+        <div id="agents-list" style="font-size: 12px; line-height: 2">
+          <p>Loading agents...</p>
+        </div>
+        <div style="margin-top: 15px">
+          <button onclick="showAgentStats()" style="width: 100%">📊 Show Stats</button>
+        </div>
+      </div>
+
+      <!-- Memory Tab -->
+      <div id="memory-panel" class="panel">
+        <h3 style="color: var(--primary); margin-bottom: 10px">Memory System</h3>
+        <div id="memory-info" style="font-size: 12px">
+          <p>Loading memory info...</p>
+        </div>
+        <div style="margin-top: 10px">
+          <button onclick="refreshMemoryInfo()" style="width: 100%; margin-bottom: 5px">
+            🔄 Refresh
+          </button>
+          <button onclick="clearAllMemory()" style="width: 100%; color: var(--error)">
+            🗑️ Clear Memory
+          </button>
+        </div>
+      </div>
+
+      <!-- Tools Tab -->
+      <div id="tools-panel" class="panel">
+        <h3 style="color: var(--primary); margin-bottom: 10px">Available Tools</h3>
+        <div id="tools-list" style="font-size: 12px; max-height: 300px; overflow-y: auto">
+          <p>Loading tools...</p>
+        </div>
+      </div>
+
+      <!-- Settings Tab -->
+      <div id="settings-panel" class="panel">
+        <h3 style="color: var(--primary); margin-bottom: 10px">Settings</h3>
+        <div style="font-size: 12px; line-height: 2">
+          <label>
+            <input type="checkbox" id="enable-vision" checked />
+            Enable Vision
+          </label>
+          <br />
+          <label>
+            <input type="checkbox" id="enable-multi-agent" checked />
+            Enable Multi-Agent
+          </label>
+          <br />
+          <label>
+            <input type="checkbox" id="enable-memory" checked />
+            Enable Long-term Memory
+          </label>
+          <br />
+          <input
+            type="password"
+            id="claude-key-input"
+            placeholder="Claude API Key"
+            style="
+              margin-top: 10px;
+              width: 100%;
+              padding: 8px;
+              border: 1px solid var(--primary);
+              background: rgba(0, 245, 255, 0.1);
+              color: var(--light);
+              border-radius: 5px;
+            "
+          />
+          <button onclick="saveClaudeKey()" style="width: 100%; margin-top: 10px">
+            Save Claude Key
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area">
+      <input
+        type="text"
+        id="text-input"
+        placeholder="Type your request or click mic..."
+        autofocus
+      />
+      <button id="btn-mic">🎤</button>
+      <button id="btn-send">Send</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- ARIA v2.0 MODULES (Load in correct order!)                    -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <!-- 1. Memory System -->
+  <script src="memory/enhanced-memory.js"></script>
+
+  <!-- 2. Tool Registry -->
+  <script src="core/tool-registry.js"></script>
+
+  <!-- 3. Core Engines -->
+  <script src="core/planning-engine.js"></script>
+
+  <!-- 4. Specialized Systems -->
+  <script src="vision/vision-engine.js"></script>
+  <script src="system/system-control.js"></script>
+
+  <!-- 5. Multi-Agent System -->
+  <script src="orchestration/agent-director.js"></script>
+
+  <!-- 6. Integration & Initialization -->
+  <script src="ARIA_v2_Integration.js"></script>
+
+  <!-- 7. UI Controller -->
+  <script>
+    // ═══════════════════════════════════════════════════════════════
+    // UI CONTROLLER - Connect UI to ARIA v2.0
+    // ═══════════════════════════════════════════════════════════════
+
+    class ARIAUIController {
+      constructor() {
+        this.domElements = {
+          window: document.getElementById('agent-window'),
+          textInput: document.getElementById('text-input'),
+          sendBtn: document.getElementById('btn-send'),
+          micBtn: document.getElementById('btn-mic'),
+          chatLog: document.getElementById('chat-log'),
+          tabs: document.querySelectorAll('.tab'),
+          panels: {
+            chat: document.getElementById('chat-panel'),
+            agents: document.getElementById('agents-panel'),
+            memory: document.getElementById('memory-panel'),
+            tools: document.getElementById('tools-panel'),
+            settings: document.getElementById('settings-panel'),
+          },
+        };
+
+        this.setupEventListeners();
+      }
+
+      setupEventListeners() {
+        // Send button
+        this.domElements.sendBtn.addEventListener('click', () => this.sendMessage());
+
+        // Text input (Enter key)
+        this.domElements.textInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') this.sendMessage();
+        });
+
+        // Tab switching
+        this.domElements.tabs.forEach((tab) => {
+          tab.addEventListener('click', (e) => this.switchTab(e.target.dataset.tab));
+        });
+
+        // Minimize
+        document.getElementById('btn-minimize').addEventListener('click', () => {
+          this.domElements.window.style.minHeight = '50px';
+        });
+      }
+
+      async sendMessage() {
+        const message = this.domElements.textInput.value.trim();
+        if (!message) return;
+
+        // Add user message to chat
+        this.addMessageToChat(message, 'user');
+        this.domElements.textInput.value = '';
+
+        // Show thinking indicator
+        this.addMessageToChat('🤔 Thinking...', 'system');
+
+        try {
+          // Process with ARIA
+          const result = await ARIA.processRequest(message);
+
+          // Remove thinking indicator
+          this.domElements.chatLog.removeChild(
+            this.domElements.chatLog.lastChild
+          );
+
+          // Add response
+          if (result.finalResponse) {
+            this.addMessageToChat(result.finalResponse, 'assistant');
+          }
+
+          // Show if multi-step
+          if (result.steps && result.steps.length > 1) {
+            this.addMessageToChat(
+              `📋 ${result.steps.length} steps executed`,
+              'system'
+            );
+          }
+        } catch (error) {
+          this.addMessageToChat(`❌ Error: ${error.message}`, 'system');
+        }
+      }
+
+      addMessageToChat(text, role = 'assistant') {
+        const messageEl = document.createElement('div');
+        messageEl.className = `message ${role}`;
+        messageEl.textContent = text;
+        this.domElements.chatLog.appendChild(messageEl);
+        this.domElements.chatLog.scrollTop = this.domElements.chatLog.scrollHeight;
+      }
+
+      switchTab(tabName) {
+        // Hide all panels
+        Object.values(this.domElements.panels).forEach((panel) => {
+          panel.classList.remove('active');
+        });
+
+        // Update tab styles
+        this.domElements.tabs.forEach((tab) => {
+          tab.classList.remove('active');
+          if (tab.dataset.tab === tabName) {
+            tab.classList.add('active');
+          }
+        });
+
+        // Show selected panel
+        if (this.domElements.panels[tabName]) {
+          this.domElements.panels[tabName].classList.add('active');
+
+          // Load panel data
+          if (tabName === 'agents') this.loadAgents();
+          if (tabName === 'memory') this.loadMemory();
+          if (tabName === 'tools') this.loadTools();
+        }
+      }
+
+      loadAgents() {
+        if (typeof AgentDirector !== 'undefined') {
+          const agents = AgentDirector.listAgents();
+          const html = agents
+            .map(
+              (a) =>
+                `<div style="margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--primary);">
+            <strong>${a.role}</strong><br/>
+            <small>Completed: ${a.tasksCompleted}</small><br/>
+            <small style="color: var(--success)">${a.capabilities.join(', ')}</small>
+          </div>`
+            )
+            .join('');
+          document.getElementById('agents-list').innerHTML = html;
+        }
+      }
+
+      loadMemory() {
+        if (typeof EnhancedMemory !== 'undefined') {
+          const summary = EnhancedMemory.getMemorySummary();
+          const html = `
+        <div class="status-item">
+          <div>Short-term</div>
+          <div class="status-value">${summary.shortTermActive} items</div>
+        </div>
+        <div class="status-item">
+          <div>Long-term</div>
+          <div class="status-value">${summary.totalFacts} facts</div>
+        </div>
+        <div class="status-item">
+          <div>Categories</div>
+          <div class="status-value">${summary.categories.length}</div>
+        </div>
+        <div class="status-item">
+          <div>Recent Actions</div>
+          <div class="status-value">${summary.recentActions}</div>
+        </div>
+        <div style="margin-top: 10px; font-size: 11px; color: var(--primary)">
+          Categories: ${summary.categories.join(', ') || 'None'}
+        </div>
+      `;
+          document.getElementById('memory-info').innerHTML = html;
+        }
+      }
+
+      loadTools() {
+        if (typeof ToolRegistry !== 'undefined') {
+          const tools = ToolRegistry.list();
+          const byCategory = {};
+          tools.forEach((t) => {
+            if (!byCategory[t.category]) byCategory[t.category] = [];
+            byCategory[t.category].push(t);
+          });
+
+          const html = Object.entries(byCategory)
+            .map(
+              ([category, items]) =>
+                `<div style="margin-bottom: 10px;">
+            <strong style="color: var(--primary)">${category}</strong><br/>
+            ${items.map((t) => `<small>• ${t.name}</small><br/>`).join('')}
+          </div>`
+            )
+            .join('');
+          document.getElementById('tools-list').innerHTML = html;
+        }
+      }
+    }
+
+    // Initialize UI when DOM is ready
+    let uiController;
+    document.addEventListener('DOMContentLoaded', () => {
+      uiController = new ARIAUIController();
+      console.log('✅ UI Controller Ready');
+    });
+
+    // Global functions
+    function showAgentStats() {
+      if (typeof AgentDirector !== 'undefined') {
+        const stats = AgentDirector.getStats();
+        console.log('Agent Statistics:', stats);
+        alert(JSON.stringify(stats, null, 2));
+      }
+    }
+
+    function refreshMemoryInfo() {
+      if (uiController) uiController.loadMemory();
+    }
+
+    function clearAllMemory() {
+      if (typeof EnhancedMemory !== 'undefined') {
+        EnhancedMemory.clearShortTerm();
+        alert('Short-term memory cleared');
+        refreshMemoryInfo();
+      }
+    }
+
+    function saveClaudeKey() {
+      const key = document.getElementById('claude-key-input').value;
+      if (key) {
+        localStorage.setItem('claude_api_key', key);
+        if (typeof VisionEngine !== 'undefined') {
+          VisionEngine.setClaudeKey(key);
+          alert('✅ Claude API Key saved');
+        }
+      }
+    }
+  </script>
+</body>
+</html>

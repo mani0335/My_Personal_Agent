@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
+
+# Electron
+dist/
+out/
+*.exe
+*.dmg
+*.zip
+
+# Environment
+.env
+.env.local
+.DS_Store
+
+# Credentials (sensitive)
+credentials/twilio-config.json
+credentials/google-oauth.json
+credentials/*.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https: data: blob:" />
+  <title>Buddy – AI Voice & Personal Agent</title>
+  <meta name="description" content="ARIA – Your AI Personal Agent. A Jarvis-like floating desktop assistant with human avatar, voice interaction, and agent powers." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background Particle Canvas -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Main Agent Window (Draggable) -->
+  <div id="agent-window" class="agent-window">
+    <!-- Native-style title bar drag region -->
+    <div id="electron-titlebar" class="electron-titlebar"></div>
+    <!-- Drag Handle -->
+    <div id="drag-handle" class="drag-handle">
+      <div class="handle-dots">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+      <span class="agent-name-header">BUDDY</span>
+      <div class="window-controls">
+        <button id="btn-minimize" class="win-btn minimize" title="Minimize">–</button>
+        <button id="btn-close" class="win-btn close-btn" title="Close">×</button>
+      </div>
+    </div>
+
+    <!-- Avatar Section -->
+    <div class="avatar-section">
+      <div class="avatar-glow-ring" id="avatar-glow"></div>
+      <div class="avatar-container" id="avatar-container">
+        <canvas id="avatar-canvas" width="145" height="145"></canvas>
+        <!-- Ripple rings when speaking -->
+        <div class="ripple-ring r1" id="ripple1"></div>
+        <div class="ripple-ring r2" id="ripple2"></div>
+        <div class="ripple-ring r3" id="ripple3"></div>
+      </div>
+      <div class="status-badge" id="status-badge">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text">Ready</span>
+      </div>
+    </div>
+
+    <!-- Chat Display -->
+    <div class="chat-section">
+      <div id="chat-log" class="chat-log">
+        <div class="message aria-msg">
+          <div class="msg-bubble">
+            👋 Hi! I'm <strong>Buddy</strong>, your AI Personal Agent. Say <em>"Buddy"</em> or click the mic!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Voice Visualizer -->
+    <div class="voice-visualizer" id="voice-visualizer">
+      <canvas id="wave-canvas" width="280" height="50"></canvas>
+    </div>
+
+
+    <!-- Controls -->
+    <div class="controls-section">
+      <button id="btn-mic" class="mic-btn" title="Click to speak">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8" y1="23" x2="16" y2="23"/>
+        </svg>
+      </button>
+      <div class="text-input-wrap">
+        <input id="text-input" type="text" placeholder="Type or speak..." autocomplete="off" />
+        <button id="btn-send" title="Send">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Commands -->
+    <div class="quick-commands" id="quick-commands">
+      <button class="cmd-chip" data-cmd="open youtube">▶ YouTube</button>
+      <button class="cmd-chip" data-cmd="open google">🔍 Google</button>
+      <button class="cmd-chip" data-cmd="what time is it">🕐 Time</button>
+      <button class="cmd-chip" data-cmd="tell me a joke">😄 Joke</button>
+      <button class="cmd-chip" data-cmd="what is the weather">🌤 Weather</button>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="settings-panel" id="settings-panel">
+      <div class="settings-row">
+        <label>Groq API Key</label>
+        <input id="api-key-input" type="password" placeholder="gsk_..." autocomplete="off" />
+        <button id="btn-save-key" class="save-btn">Save</button>
+      </div>
+      <div class="settings-row">
+        <label>Voice Speed</label>
+        <input id="voice-speed" type="range" min="0.5" max="2" step="0.1" value="1" />
+        <span id="speed-val" class="range-val">1.0×</span>
+      </div>
+      <div class="settings-row">
+        <label>Voice Pitch</label>
+        <input id="voice-pitch" type="range" min="0" max="2" step="0.1" value="1.1" />
+        <span id="pitch-val" class="range-val">1.1×</span>
+      </div>
+      <div class="settings-row">
+        <label>Voice Lang</label>
+        <select id="voice-lang" class="voice-select">
+          <option value="en-US">🇺🇸 English (US)</option>
+          <option value="en-GB">🇬🇧 English (UK)</option>
+          <option value="en-IN">🇮🇳 English (India)</option>
+          <option value="hi-IN">🇮🇳 Hindi</option>
+          <option value="te-IN">🇮🇳 Telugu</option>
+          <option value="es-ES">🇪🇸 Spanish</option>
+          <option value="fr-FR">🇫🇷 French</option>
+          <option value="de-DE">🇩🇪 German</option>
+          <option value="ja-JP">🇯🇵 Japanese</option>
+        </select>
+      </div>
+      <div class="settings-row">
+        <label>Wake Word</label>
+        <div class="wake-word-display">🎙️ Say <strong>"Buddy"</strong> anytime</div>
+      </div>
+      <div class="settings-row">
+        <label>Microphone Test</label>
+        <button id="btn-test-mic" class="save-btn" style="width: 100%;">🎤 Test Microphone</button>
+        <div id="mic-test-result" style="margin-top: 8px; font-size: 12px; color: #aaa;"></div>
+      </div>
+      <div class="settings-row">
+        <label>Avatar Color</label>
+        <div class="color-options">
+          <button class="color-pick active" data-color="cyan" style="background: #00f5ff;"></button>
+          <button class="color-pick" data-color="violet" style="background: #a855f7;"></button>
+          <button class="color-pick" data-color="gold" style="background: #f59e0b;"></button>
+          <button class="color-pick" data-color="rose" style="background: #f43f5e;"></button>
+          <button class="color-pick" data-color="emerald" style="background: #10b981;"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+      <button class="nav-btn active" id="nav-chat" data-panel="chat" title="Chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </button>
+      <button class="nav-btn" id="nav-memory" data-panel="memory" title="Memory">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      </button>
+      <button class="nav-btn" id="nav-settings" data-panel="settings" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41A7 7 0 1 0 19 12h2a9 9 0 1 1-2.64-6.36z"/></svg>
+      </button>
+    </div>
+
+    <!-- Memory Panel (hidden by default) -->
+    <div class="memory-panel" id="memory-panel" style="display:none;">
+      <h3>🧠 Memory</h3>
+      <div id="memory-list" class="memory-list"></div>
+      <button id="btn-clear-memory" class="clear-mem-btn">🗑 Clear Memory</button>
+    </div>
+  </div>
+
+  <!-- Minimized pill -->
+  <div id="agent-pill" class="agent-pill" style="display:none;">
+    <div class="pill-avatar" id="pill-avatar"></div>
+    <span>BUDDY</span>
+  </div>
+
+  <script src="electron/preload-check.js"></script>
+  <script src="avatar.js"></script>
+  <script src="memory.js"></script>
+  <script src="commands.js"></script>
+  <script src="agent.js"></script>
+</body>
+</html>
